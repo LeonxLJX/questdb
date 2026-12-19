@@ -93,6 +93,25 @@ public class SplitPartVarcharFunctionFactoryTest extends AbstractFunctionFactory
     }
 
     @Test
+    public void testOverlappingDelimiter() throws Exception {
+        // Non-overlapping '||' delimiters in 'a||||b' yield three fields: a, (empty), b.
+        // Occurrence counting must not treat the middle pair of pipes as a delimiter.
+        assertQuery("select split_part('a||||b'::varchar, '||'::varchar, 3)")
+                .expectSize()
+                .returns("split_part\nb\n");
+        assertQuery("select split_part('a||||b'::varchar, '||'::varchar, -3)")
+                .expectSize()
+                .returns("split_part\na\n");
+        // Out-of-range fields return an empty string.
+        assertQuery("select split_part('a||||b'::varchar, '||'::varchar, 4)")
+                .expectSize()
+                .returns("split_part\n\n");
+        assertQuery("select split_part('a||||b'::varchar, '||'::varchar, -4)")
+                .expectSize()
+                .returns("split_part\n\n");
+    }
+
+    @Test
     public void testRuntimeConstant() throws Exception {
         assertQuery("select split_part('abc,QuestDB,sql'::varchar, ',', (now() % 1 + 1)::int)")
                 .expectSize()

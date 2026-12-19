@@ -625,6 +625,10 @@ public final class Utf8s {
                         if (count == occurrence) {
                             return i;
                         }
+                        // A match consumes the whole term: continue after it so that
+                        // overlapping matches (e.g. the middle pipe of 'a||||b' split
+                        // on '||') are not counted as separate occurrences.
+                        i += termSize - 1;
                     }
                 }
             }
@@ -647,6 +651,9 @@ public final class Utf8s {
                         if (count == occurrence) {
                             return i;
                         }
+                        // A match consumes the whole term: continue before it so that
+                        // overlapping matches are not counted as separate occurrences.
+                        i -= termSize - 1;
                     }
                 }
             }

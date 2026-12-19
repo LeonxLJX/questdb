@@ -983,6 +983,23 @@ public class Utf8sTest {
     }
 
     @Test
+    public void testIndexOfOccurrenceNonOverlapping() {
+        // Occurrences must not overlap: 'a||||b' contains two non-overlapping '||'
+        // delimiters (at 1 and 3), not three (at 1, 2 and 3).
+        Utf8String seq = utf8("a||||b");
+        Utf8String delim = utf8("||");
+
+        Assert.assertEquals(1, Utf8s.indexOf(seq, 0, seq.size(), delim, 1));
+        Assert.assertEquals(3, Utf8s.indexOf(seq, 0, seq.size(), delim, 2));
+        Assert.assertEquals(-1, Utf8s.indexOf(seq, 0, seq.size(), delim, 3));
+
+        // Reverse search must be non-overlapping too.
+        Assert.assertEquals(3, Utf8s.indexOf(seq, 0, seq.size(), delim, -1));
+        Assert.assertEquals(1, Utf8s.indexOf(seq, 0, seq.size(), delim, -2));
+        Assert.assertEquals(-1, Utf8s.indexOf(seq, 0, seq.size(), delim, -3));
+    }
+
+    @Test
     public void testIsAscii() {
         for (int size = 0; size < 32; size++) {
             final byte[] bytes = new byte[size];
